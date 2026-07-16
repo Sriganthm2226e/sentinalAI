@@ -106,8 +106,9 @@ const telemetryTemplates: { type: TelemetryType; messages: string[]; severities:
       'ALERT: Brute force detected - 247 failed logins in 60s',
       'DETECT: CVE-2024-3400 exploit attempt blocked',
       'SCAN: Nmap OS fingerprinting from 172.16.0.45',
+      'QUANTUM ALERT: Non-PQC session harvested by external IP (HNDL risk)',
     ],
-    severities: ['critical', 'high', 'critical', 'medium'],
+    severities: ['critical', 'high', 'critical', 'medium', 'critical'],
   },
   {
     type: 'siem',
@@ -116,8 +117,9 @@ const telemetryTemplates: { type: TelemetryType; messages: string[]; severities:
       'EVENT: Lateral movement detected in VLAN-10',
       'ALERT: Privilege escalation attempt by svc_account_01',
       'PATTERN: C2 beacon traffic to 45.142.212.100',
+      'PQC KEM: Kyber-1024 quantum-safe handshake completed on NGFW-04',
     ],
-    severities: ['critical', 'high', 'high', 'critical'],
+    severities: ['critical', 'high', 'high', 'critical', 'low'],
   },
   {
     type: 'endpoint',
@@ -136,8 +138,9 @@ const telemetryTemplates: { type: TelemetryType; messages: string[]; severities:
       'BLOCK: DNS-over-HTTPS to known C2 infrastructure',
       'ALERT: DNS tunneling detected from 10.0.1.87',
       'QUERY: Fast-flux domain resolved: evil-cdn.net',
+      'ALERT: Quantum key exchange failure on DNS-GW-02',
     ],
-    severities: ['high', 'critical', 'high', 'medium'],
+    severities: ['high', 'critical', 'high', 'medium', 'critical'],
   },
   {
     type: 'auth',
@@ -156,8 +159,9 @@ const telemetryTemplates: { type: TelemetryType; messages: string[]; severities:
       'ALERT: Split tunneling bypass detected on VPN client',
       'SESSION: Unusual data volume via VPN (2.1GB in 10min)',
       'GEO: VPN IP mismatch - claimed IN, actual RU',
+      'PRISMA: Quantum-safe IPsec tunnel created for backup replication',
     ],
-    severities: ['high', 'medium', 'high', 'critical'],
+    severities: ['high', 'medium', 'high', 'critical', 'low'],
   },
   {
     type: 'cloud',
@@ -166,8 +170,9 @@ const telemetryTemplates: { type: TelemetryType; messages: string[]; severities:
       'IAM: Root account login from non-corporate IP',
       'ALERT: Large data export (15GB) from cloud DB',
       'CONFIG: Security group opened port 3389 to 0.0.0.0/0',
+      'COMPLIANCE: NIST PQC migration status scan - 3 NGFWs outdated',
     ],
-    severities: ['critical', 'critical', 'high', 'high'],
+    severities: ['critical', 'critical', 'high', 'high', 'high'],
   },
 ];
 

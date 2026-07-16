@@ -7,15 +7,17 @@ import {
   PolarAngleAxis, LineChart, Line, XAxis, YAxis, CartesianGrid,
   Tooltip, ResponsiveContainer, PolarRadiusAxis, Cell
 } from 'recharts';
+
 import {
   Shield, AlertTriangle, Activity, Lock, Globe, Cpu, Eye,
-  FileText, Settings, Bell, Search, ChevronRight, X, Send,
+  FileText, Settings, Bell, Search, ChevronRight, X, Send, Mail,
   TrendingUp, TrendingDown, Zap, CheckCircle, Clock, BarChart2, Bot,
   Download, RefreshCw, ChevronDown, ChevronUp, Network, ShieldAlert,
   Radio, Menu, Home, ChevronLeft, Info, HelpCircle, Copy, ExternalLink,
   Play, Pause, Filter, SortAsc, MoreHorizontal, ArrowRight, Star,
   Wifi, WifiOff, Terminal, LogOut, User, Moon, Sun, Maximize2
 } from 'lucide-react';
+
 import {
   generateTransaction, generateTelemetryEvent, initialTransactions, initialTelemetry,
   fraudTrendData, geoAnomalyData, behaviorRadarData, attackVolumeData,
@@ -1020,100 +1022,517 @@ function FraudDetectionPanel() {
 
 // ── Quantum Risk Monitor ───────────────────────────────────────────────────
 function QuantumRiskMonitor() {
-  const score = 42;
-  const circ = 2 * Math.PI * 65;
-  const offset = circ * (1 - score / 100);
+  const [subActiveTab, setSubActiveTab] = useState('summary');
+  const [lastUpdated, setLastUpdated] = useState('11:20:00');
+
+  useEffect(() => {
+    const t = setInterval(() => {
+      const now = new Date();
+      setLastUpdated(now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
+    }, 1000);
+    return () => clearInterval(t);
+  }, []);
+
+  const tabs = [
+    { id: 'summary', label: 'Summary' },
+    { id: 'threats', label: 'Threats' },
+    { id: 'operational-health', label: 'Operational Health' },
+    { id: 'data-security', label: 'Data Security' },
+  ];
+
+  // Recharts data for the Quantum Adoption chart
+  const adoptionData = [
+    { name: 'Feb 15', sessions: 200000 },
+    { name: 'Feb 18', sessions: 450000 },
+    { name: 'Feb 21', sessions: 600000 },
+    { name: 'Feb 24', sessions: 850000 },
+    { name: 'Feb 27', sessions: 1100000 },
+    { name: 'Mar 01', sessions: 1500000 }, // Peak
+    { name: 'Mar 04', sessions: 1350000 },
+    { name: 'Mar 07', sessions: 1400000 },
+    { name: 'Mar 10', sessions: 1420000 },
+    { name: 'Mar 13', sessions: 1450000 },
+    { name: 'Mar 16', sessions: 1480000 },
+  ];
 
   return (
-    <div className="glass rounded-2xl border border-slate-800/60 p-5">
-      <div className="flex items-center gap-3 mb-5">
-        <div className="w-8 h-8 rounded-xl flex items-center justify-center" style={{ background: 'rgba(139,92,246,0.12)', border: '1px solid rgba(139,92,246,0.2)' }}>
-          <Cpu size={15} style={{ color: '#a78bfa' }} />
+    <div className="space-y-6">
+      {/* Top Header Row */}
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        {/* Left Side: Title and Active Tab Pill */}
+        <div className="flex items-center gap-3">
+          <h2 className="text-lg font-black text-white tracking-tight">Command Center</h2>
+          <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full"
+            style={{ background: 'rgba(249,115,22,0.12)', border: '1px solid rgba(249,115,22,0.2)', color: '#f97316' }}>
+            Quantum Readiness
+          </span>
         </div>
-        <div className="flex-1">
-          <div className="text-white font-bold text-sm">Quantum Risk Monitor</div>
-          <div className="text-slate-500 text-[10px]">Post-quantum cryptography vulnerability assessment</div>
+
+        {/* Middle: Secondary Navigation Tabs */}
+        <div className="flex items-center gap-1.5 p-1 rounded-xl bg-slate-950/60 border border-slate-900">
+          {tabs.map((tab) => (
+            <button
+              key={tab.id}
+              onClick={() => setSubActiveTab(tab.id)}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                subActiveTab === tab.id
+                  ? 'bg-slate-800 text-white shadow-sm'
+                  : 'text-slate-500 hover:text-slate-300'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
         </div>
-        <span className="badge-high text-[10px] px-2 py-0.5 rounded-full font-bold">ELEVATED RISK</span>
+
+        {/* Right Side: Meta controls */}
+        <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-1.5 text-[10px] text-slate-500 font-medium">
+            <Clock size={11} className="text-slate-600 animate-spin-slow" />
+            Last Updated {lastUpdated}
+          </div>
+          <button className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs border border-slate-800 bg-slate-950/40 text-slate-400 hover:text-white transition-colors">
+            <Filter size={11} /> Filters
+          </button>
+          <button className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs border border-slate-800 bg-slate-950/40 text-slate-400 hover:text-white transition-colors">
+            Past 24 Hours <ChevronDown size={10} />
+          </button>
+        </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-        {/* Gauge */}
-        <div className="flex flex-col items-center">
-          <div className="relative w-40 h-40">
-            <svg viewBox="0 0 140 140" className="w-full h-full -rotate-90">
-              <circle cx="70" cy="70" r="65" fill="none" stroke="rgba(30,41,59,0.8)" strokeWidth="10" />
-              <circle cx="70" cy="70" r="65" fill="none" strokeWidth="10"
-                stroke="url(#qGrad)" strokeDasharray={circ} strokeDashoffset={offset}
-                strokeLinecap="round"
-                style={{ filter: 'drop-shadow(0 0 8px rgba(249,115,22,0.5))', transition: 'stroke-dashoffset 2s ease' }}
-              />
-              <defs>
-                <linearGradient id="qGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                  <stop offset="0%" stopColor="#10b981" /><stop offset="50%" stopColor="#f97316" /><stop offset="100%" stopColor="#ef4444" />
-                </linearGradient>
-              </defs>
-            </svg>
-            <div className="absolute inset-0 flex flex-col items-center justify-center">
-              <div className="text-3xl font-black" style={{ color: '#f97316' }}>{score}</div>
-              <div className="text-[10px] text-slate-500">/100</div>
-              <div className="text-[9px] font-bold text-orange-400 mt-0.5">HIGH RISK</div>
+      {/* Main Sankey Flow Diagram Card */}
+      <div className="relative rounded-3xl border border-slate-800/80 p-6 overflow-hidden flex flex-col justify-between"
+        style={{ height: 480, background: 'rgba(6,10,24,0.6)' }}>
+        
+        {/* Glow backdrop decorative circles */}
+        <div className="absolute top-1/2 left-1/4 -translate-x-1/2 -translate-y-1/2 w-64 h-64 rounded-full bg-cyan-500/5 blur-3xl pointer-events-none" />
+        <div className="absolute top-1/2 left-3/4 -translate-x-1/2 -translate-y-1/2 w-64 h-64 rounded-full bg-purple-500/5 blur-3xl pointer-events-none" />
+
+        {/* Flow SVG Lines */}
+        <svg className="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 1000 480" fill="none">
+          <defs>
+            {/* Gradients */}
+            <linearGradient id="flowGrad1" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stopColor="#f59e0b" stopOpacity="0.4" />
+              <stop offset="100%" stopColor="#06b6d4" stopOpacity="0.4" />
+            </linearGradient>
+            <linearGradient id="flowGrad2" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stopColor="#ec4899" stopOpacity="0.4" />
+              <stop offset="100%" stopColor="#06b6d4" stopOpacity="0.4" />
+            </linearGradient>
+            <linearGradient id="flowGrad3" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stopColor="#ec4899" stopOpacity="0.4" />
+              <stop offset="100%" stopColor="#8b5cf6" stopOpacity="0.4" />
+            </linearGradient>
+            <linearGradient id="flowGrad4" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stopColor="#64748b" stopOpacity="0.4" />
+              <stop offset="100%" stopColor="#8b5cf6" stopOpacity="0.4" />
+            </linearGradient>
+            <linearGradient id="flowGradToInternet" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stopColor="#06b6d4" stopOpacity="0.4" />
+              <stop offset="100%" stopColor="#10b981" stopOpacity="0.4" />
+            </linearGradient>
+            <linearGradient id="flowGradToSaaS" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stopColor="#06b6d4" stopOpacity="0.4" />
+              <stop offset="100%" stopColor="#fb923c" stopOpacity="0.4" />
+            </linearGradient>
+            <linearGradient id="flowGradToPrivate" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stopColor="#06b6d4" stopOpacity="0.4" />
+              <stop offset="100%" stopColor="#0ea5e9" stopOpacity="0.4" />
+            </linearGradient>
+            <linearGradient id="flowGradPAToInternet" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stopColor="#8b5cf6" stopOpacity="0.4" />
+              <stop offset="100%" stopColor="#10b981" stopOpacity="0.4" />
+            </linearGradient>
+            <linearGradient id="flowGradPAToSaaS" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stopColor="#8b5cf6" stopOpacity="0.4" />
+              <stop offset="100%" stopColor="#fb923c" stopOpacity="0.4" />
+            </linearGradient>
+            <linearGradient id="flowGradPAToPrivate" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stopColor="#8b5cf6" stopOpacity="0.4" />
+              <stop offset="100%" stopColor="#0ea5e9" stopOpacity="0.4" />
+            </linearGradient>
+          </defs>
+
+          {/* Flow Lines (Sources to Middle) */}
+          {/* IoT to NGFW */}
+          <path d="M 170 110 C 270 110, 310 160, 410 160" stroke="url(#flowGrad1)" strokeWidth="6" />
+          {/* Users to NGFW */}
+          <path d="M 170 240 C 270 240, 310 160, 410 160" stroke="url(#flowGrad2)" strokeWidth="12" />
+          {/* Users to Prisma Access */}
+          <path d="M 170 240 C 270 240, 310 320, 410 320" stroke="url(#flowGrad3)" strokeWidth="12" />
+          {/* Other to Prisma Access */}
+          <path d="M 170 370 C 270 370, 310 320, 410 320" stroke="url(#flowGrad4)" strokeWidth="4" />
+
+          {/* Flow Lines (Middle to Category Apps) */}
+          {/* NGFW to Internet */}
+          <path d="M 550 160 C 620 160, 650 120, 715 120" stroke="url(#flowGradToInternet)" strokeWidth="10" />
+          {/* NGFW to SaaS */}
+          <path d="M 550 160 C 620 160, 650 240, 715 240" stroke="url(#flowGradToSaaS)" strokeWidth="10" />
+          {/* NGFW to Private */}
+          <path d="M 550 160 C 620 160, 650 360, 715 360" stroke="url(#flowGradToPrivate)" strokeWidth="4" />
+
+          {/* PA to Internet */}
+          <path d="M 550 320 C 620 320, 650 120, 715 120" stroke="url(#flowGradPAToInternet)" strokeWidth="6" />
+          {/* PA to SaaS */}
+          <path d="M 550 320 C 620 320, 650 240, 715 240" stroke="url(#flowGradPAToSaaS)" strokeWidth="12" />
+          {/* PA to Private */}
+          <path d="M 550 320 C 620 320, 650 360, 715 360" stroke="url(#flowGradPAToPrivate)" strokeWidth="8" />
+
+          {/* Flow Lines (Category Apps to Details far right) */}
+          {/* Internet details */}
+          <path d="M 810 120 C 830 120, 835 70, 855 70" stroke="#10b981" strokeWidth="1.5" strokeDasharray="3 3" opacity="0.4" />
+          <path d="M 810 120 H 855" stroke="#10b981" strokeWidth="1.5" strokeDasharray="3 3" opacity="0.4" />
+          <path d="M 810 120 C 830 120, 835 170, 855 170" stroke="#10b981" strokeWidth="1.5" strokeDasharray="3 3" opacity="0.4" />
+
+          {/* SaaS details */}
+          <path d="M 810 240 C 830 240, 835 210, 855 210" stroke="#fb923c" strokeWidth="1.5" strokeDasharray="3 3" opacity="0.4" />
+          <path d="M 810 240 H 855" stroke="#fb923c" strokeWidth="1.5" strokeDasharray="3 3" opacity="0.4" />
+          <path d="M 810 240 C 830 240, 835 290, 855 290" stroke="#fb923c" strokeWidth="1.5" strokeDasharray="3 3" opacity="0.4" />
+
+          {/* Private details */}
+          <path d="M 810 360 C 830 360, 835 330, 855 330" stroke="#0ea5e9" strokeWidth="1.5" strokeDasharray="3 3" opacity="0.4" />
+          <path d="M 810 360 H 855" stroke="#0ea5e9" strokeWidth="1.5" strokeDasharray="3 3" opacity="0.4" />
+          <path d="M 810 360 C 830 360, 835 410, 855 410" stroke="#0ea5e9" strokeWidth="1.5" strokeDasharray="3 3" opacity="0.4" />
+
+          {/* Animated flowing packets overlay (moving dash offsets) */}
+          <path d="M 170 110 C 270 110, 310 160, 410 160" stroke="#06b6d4" strokeWidth="1.5" fill="none" strokeDasharray="5 15" className="animate-flow-dash" style={{ animation: 'threat-flow 4s linear infinite' }} />
+          <path d="M 170 240 C 270 240, 310 160, 410 160" stroke="#06b6d4" strokeWidth="1.5" fill="none" strokeDasharray="5 15" className="animate-flow-dash" style={{ animation: 'threat-flow 3s linear infinite' }} />
+          <path d="M 170 240 C 270 240, 310 320, 410 320" stroke="#8b5cf6" strokeWidth="1.5" fill="none" strokeDasharray="5 15" className="animate-flow-dash" style={{ animation: 'threat-flow 3.5s linear infinite' }} />
+          <path d="M 550 160 C 620 160, 650 120, 715 120" stroke="#10b981" strokeWidth="1.5" fill="none" strokeDasharray="5 15" className="animate-flow-dash" style={{ animation: 'threat-flow 2.5s linear infinite' }} />
+          <path d="M 550 320 C 620 320, 650 240, 715 240" stroke="#fb923c" strokeWidth="1.5" fill="none" strokeDasharray="5 15" className="animate-flow-dash" style={{ animation: 'threat-flow 3s linear infinite' }} />
+          <path d="M 550 320 C 620 320, 650 360, 715 360" stroke="#0ea5e9" strokeWidth="1.5" fill="none" strokeDasharray="5 15" className="animate-flow-dash" style={{ animation: 'threat-flow 2.8s linear infinite' }} />
+        </svg>
+
+        {/* HTML Node Elements overlayed via absolute position percentages */}
+        {/* Source Nodes */}
+        {/* Node 1: IoT Assets */}
+        <div className="absolute left-[6%] top-[12%] -translate-y-1/2 w-28 h-28 rounded-full border border-slate-800/80 bg-slate-950/90 flex flex-col items-center justify-center text-center p-2 backdrop-blur-sm shadow-xl hover:border-amber-500/40 transition-colors cursor-pointer group">
+          <div className="absolute -inset-1 rounded-full border border-dashed border-amber-500/10 group-hover:animate-spin-slow pointer-events-none" />
+          <div className="text-base font-black text-white mono">24k</div>
+          <div className="text-[8px] font-bold text-slate-400 uppercase tracking-wider mt-0.5 leading-none">IoT & IT Assets</div>
+          <div className="text-[8px] font-medium text-slate-500 mt-1.5">32 GB Transferred</div>
+        </div>
+
+        {/* Node 2: Users */}
+        <div className="absolute left-[6%] top-[48%] -translate-y-1/2 w-28 h-28 rounded-full border border-slate-800/80 bg-slate-950/90 flex flex-col items-center justify-center text-center p-2 backdrop-blur-sm shadow-xl hover:border-pink-500/40 transition-colors cursor-pointer group">
+          <div className="absolute -inset-1 rounded-full border border-dashed border-pink-500/10 group-hover:animate-spin-slow pointer-events-none" />
+          <div className="text-base font-black text-white mono">300k</div>
+          <div className="text-[8px] font-bold text-slate-400 uppercase tracking-wider mt-0.5 leading-none">Users</div>
+          <div className="text-[8px] font-medium text-slate-500 mt-1.5">100 GB Transferred</div>
+        </div>
+
+        {/* Node 3: Other */}
+        <div className="absolute left-[6%] top-[82%] -translate-y-1/2 w-28 h-28 rounded-full border border-slate-800/80 bg-slate-950/90 flex flex-col items-center justify-center text-center p-2 backdrop-blur-sm shadow-xl hover:border-slate-500/40 transition-colors cursor-pointer group">
+          <div className="absolute -inset-1 rounded-full border border-dashed border-slate-600/10 group-hover:animate-spin-slow pointer-events-none" />
+          <div className="text-base font-black text-white mono">10k</div>
+          <div className="text-[8px] font-bold text-slate-400 uppercase tracking-wider mt-0.5 leading-none">Other</div>
+          <div className="text-[8px] font-medium text-slate-500 mt-1.5">20 GB Transferred</div>
+        </div>
+
+        {/* Middle Gateway Nodes */}
+        {/* NGFW Node */}
+        <div className="absolute left-[38%] top-[30%] -translate-x-1/2 -translate-y-1/2 w-32 h-32 rounded-full border border-cyan-500/20 bg-slate-950/95 flex flex-col items-center justify-center text-center p-2 shadow-[0_0_30px_rgba(6,182,212,0.06)] hover:border-cyan-400/40 transition-colors cursor-pointer group">
+          <div className="absolute -inset-1.5 rounded-full border border-cyan-500/5 animate-pulse" />
+          <div className="text-xs font-black text-white uppercase tracking-widest">NGFW</div>
+          <div className="text-[10px] font-black text-cyan-400 mt-1">30 of 81</div>
+          <div className="text-[8px] font-bold text-slate-500 uppercase tracking-wider mt-0.5">Quantum Ready</div>
+        </div>
+
+        {/* Prisma Access Node */}
+        <div className="absolute left-[38%] top-[68%] -translate-x-1/2 -translate-y-1/2 w-32 h-32 rounded-full border border-purple-500/20 bg-slate-950/95 flex flex-col items-center justify-center text-center p-2 shadow-[0_0_30px_rgba(139,92,246,0.06)] hover:border-purple-400/40 transition-colors cursor-pointer group">
+          <div className="absolute -inset-1.5 rounded-full border border-purple-500/5 animate-pulse" />
+          <div className="text-xs font-black text-white uppercase tracking-widest leading-none">Prisma Access</div>
+          <div className="text-[10px] font-black text-purple-400 mt-1.5">30 of 32 Locations</div>
+          <div className="text-[8px] font-bold text-slate-500 uppercase tracking-wider mt-0.5">Quantum Ready</div>
+        </div>
+
+        {/* Right Category Nodes */}
+        {/* Internet Apps Category */}
+        <div className="absolute left-[68%] top-[23%] -translate-x-1/2 -translate-y-1/2 py-2 px-3.5 rounded-2xl border border-slate-800/80 bg-slate-950/90 flex flex-col items-center justify-center text-center backdrop-blur-sm min-w-[110px]">
+          <div className="text-sm font-black text-white mono leading-none">101</div>
+          <div className="text-[8px] font-bold text-slate-400 uppercase tracking-wider mt-0.5">Internet Apps</div>
+        </div>
+
+        {/* SaaS Apps Category */}
+        <div className="absolute left-[68%] top-[48%] -translate-x-1/2 -translate-y-1/2 py-2 px-3.5 rounded-2xl border border-slate-800/80 bg-slate-950/90 flex flex-col items-center justify-center text-center backdrop-blur-sm min-w-[110px]">
+          <div className="text-sm font-black text-white mono leading-none">323</div>
+          <div className="text-[8px] font-bold text-slate-400 uppercase tracking-wider mt-0.5">SaaS Apps</div>
+        </div>
+
+        {/* Private Apps Category */}
+        <div className="absolute left-[68%] top-[73%] -translate-x-1/2 -translate-y-1/2 py-2 px-3.5 rounded-2xl border border-slate-800/80 bg-slate-950/90 flex flex-col items-center justify-center text-center backdrop-blur-sm min-w-[110px]">
+          <div className="text-sm font-black text-white mono leading-none">52</div>
+          <div className="text-[8px] font-bold text-slate-400 uppercase tracking-wider mt-0.5">Private Apps</div>
+        </div>
+
+        {/* Far Right Apps Lists */}
+        {/* Internet Apps List */}
+        <div className="absolute left-[83%] top-[4%] flex flex-col gap-2 w-[14%]">
+          <div className="flex items-center gap-1.5 text-[9px] text-slate-300">
+            <Globe size={10} className="text-slate-500" />
+            <div className="flex flex-col">
+              <span className="font-bold text-slate-200">Web-Browsing</span>
+              <span className="text-[8px] text-slate-500 mono leading-none mt-0.5">5.4 GB</span>
             </div>
           </div>
-          <div className="text-xs text-slate-500 text-center mt-2 leading-relaxed">
-            Migrate to post-quantum cryptography within <span className="text-orange-400 font-bold">3–6 months</span>
+          <div className="flex items-center gap-1.5 text-[9px] text-slate-300">
+            <Bot size={10} className="text-slate-500" />
+            <div className="flex flex-col">
+              <span className="font-bold text-slate-200">Google</span>
+              <span className="text-[8px] text-slate-500 mono leading-none mt-0.5">3.2 GB</span>
+            </div>
           </div>
+          <div className="flex items-center gap-1.5 text-[9px] text-slate-300">
+            <Mail size={10} className="text-slate-500" />
+            <div className="flex flex-col">
+              <span className="font-bold text-slate-200">IMAP</span>
+              <span className="text-[8px] text-slate-500 mono leading-none mt-0.5">2.9 GB</span>
+            </div>
+          </div>
+          <span className="text-cyan-400 hover:text-cyan-300 font-semibold cursor-pointer text-[8px] mt-0.5 self-start transition-colors">View All</span>
         </div>
 
-        {/* HNDL Indicators */}
-        <div className="md:col-span-2">
-          <div className="text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-3 flex items-center gap-1.5">
-            <AlertTriangle size={10} /> HNDL Indicators — Harvest Now Decrypt Later
+        {/* SaaS Apps List */}
+        <div className="absolute left-[83%] top-[34%] flex flex-col gap-2 w-[14%]">
+          <div className="flex items-center gap-1.5 text-[9px] text-slate-300">
+            <Zap size={10} className="text-slate-500" />
+            <div className="flex flex-col">
+              <span className="font-bold text-slate-200">Slack</span>
+              <span className="text-[8px] text-slate-500 mono leading-none mt-0.5">10.4 GB</span>
+            </div>
           </div>
-          <div className="space-y-2.5">
-            {quantumRiskIndicators.map((ind, i) => (
-              <div key={i}>
-                <div className="flex items-center justify-between text-xs mb-1">
-                  <span className="text-slate-300">{ind.label}</span>
-                  <div className="flex items-center gap-2">
-                    <span className="text-slate-600 mono text-[10px]">×{ind.count} events</span>
-                    <span className="font-bold mono" style={{ color: getRiskColor(ind.score) }}>{ind.score}/100</span>
-                  </div>
-                </div>
-                <div className="h-1.5 bg-slate-800/80 rounded-full overflow-hidden">
-                  <div className="h-full rounded-full"
-                    style={{ width: `${ind.score}%`, background: `linear-gradient(90deg, ${getRiskColor(ind.score)}, ${getRiskColor(ind.score)}80)`, boxShadow: `0 0 6px ${getRiskColor(ind.score)}40`, transition: 'width 1.5s ease' }} />
-                </div>
-              </div>
-            ))}
+          <div className="flex items-center gap-1.5 text-[9px] text-slate-300">
+            <Shield size={10} className="text-slate-500" />
+            <div className="flex flex-col">
+              <span className="font-bold text-slate-200">ServiceNow</span>
+              <span className="text-[8px] text-slate-500 mono leading-none mt-0.5">6.8 GB</span>
+            </div>
           </div>
+          <div className="flex items-center gap-1.5 text-[9px] text-slate-300">
+            <Activity size={10} className="text-slate-500" />
+            <div className="flex flex-col">
+              <span className="font-bold text-slate-200">Salesforce</span>
+              <span className="text-[8px] text-slate-500 mono leading-none mt-0.5">4.5 GB</span>
+            </div>
+          </div>
+          <span className="text-cyan-400 hover:text-cyan-300 font-semibold cursor-pointer text-[8px] mt-0.5 self-start transition-colors">View All</span>
         </div>
+
+        {/* Private Apps List */}
+        <div className="absolute left-[83%] top-[63%] flex flex-col gap-2 w-[14%]">
+          <div className="flex items-center gap-1.5 text-[9px] text-slate-300">
+            <FileText size={10} className="text-slate-500" />
+            <div className="flex flex-col">
+              <span className="font-bold text-slate-200">Jira</span>
+              <span className="text-[8px] text-slate-500 mono leading-none mt-0.5">16.3 GB</span>
+            </div>
+          </div>
+          <div className="flex items-center gap-1.5 text-[9px] text-slate-300">
+            <Network size={10} className="text-slate-500" />
+            <div className="flex flex-col">
+              <span className="font-bold text-slate-200">Confluence</span>
+              <span className="text-[8px] text-slate-500 mono leading-none mt-0.5">13.8 GB</span>
+            </div>
+          </div>
+          <div className="flex items-center gap-1.5 text-[9px] text-slate-300">
+            <Lock size={10} className="text-slate-500" />
+            <div className="flex flex-col">
+              <span className="font-bold text-slate-200">Microsoft SMB</span>
+              <span className="text-[8px] text-slate-500 mono leading-none mt-0.5">8.7 GB</span>
+            </div>
+          </div>
+          <span className="text-cyan-400 hover:text-cyan-300 font-semibold cursor-pointer text-[8px] mt-0.5 self-start transition-colors">View All</span>
+        </div>
+
       </div>
 
-      {/* Crypto algorithms */}
-      <div className="mt-5 pt-4 border-t border-slate-800/50">
-        <div className="text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-3 flex items-center gap-1.5">
-          <Lock size={10} /> Cryptographic Algorithm Audit
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-          {cryptoAlgorithms.map((algo, i) => {
-            const statusColors: Record<string, string> = { critical: '#ef4444', vulnerable: '#f97316', moderate: '#eab308', safe: '#10b981' };
-            const c = statusColors[algo.status] || '#64748b';
-            return (
-              <div key={i} className="p-3 rounded-xl border transition-all hover:border-slate-600/50"
-                style={{ background: `${c}05`, borderColor: `${c}15` }}>
-                <div className="flex items-center justify-between mb-1.5">
-                  <span className="text-xs font-bold mono text-white">{algo.algorithm}</span>
-                  <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded-full uppercase ${getSeverityBg(algo.status === 'critical' ? 'critical' : algo.status === 'vulnerable' ? 'high' : algo.status === 'moderate' ? 'medium' : 'low')}`}>{algo.status}</span>
+      {/* Bottom Grid Panels */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+        
+        {/* Panel 1: Total Sessions */}
+        <div className="glass rounded-2xl border border-slate-800/60 p-4 flex flex-col justify-between relative" style={{ minHeight: 200 }}>
+          <span className="text-cyan-400 hover:text-cyan-300 font-bold cursor-pointer text-[9px] absolute right-4 top-4 transition-colors">View All</span>
+          <div>
+            <div className="text-slate-400 text-xs font-bold uppercase tracking-wider">Total Sessions</div>
+            <div className="text-2xl font-black text-white mono mt-1 leading-none">3.0 M</div>
+          </div>
+
+          <div className="space-y-3 mt-4">
+            {/* Secure Row */}
+            <div className="flex items-center justify-between gap-2.5">
+              <div className="flex items-center gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-green-400" />
+                <div className="flex flex-col">
+                  <span className="text-[10px] font-bold text-slate-200">Secure</span>
+                  <span className="text-[9px] text-slate-500 mono leading-none mt-0.5">1.32 M</span>
                 </div>
-                <div className="h-1 bg-slate-800 rounded-full mb-2 overflow-hidden">
-                  <div className="h-full rounded-full" style={{ width: `${algo.risk}%`, background: c }} />
-                </div>
-                <p className="text-[10px] text-slate-500 leading-relaxed">{algo.recommendation}</p>
               </div>
-            );
-          })}
+              {/* Sparkline simulation */}
+              <svg className="w-16 h-5" viewBox="0 0 60 20">
+                <path d="M 0 15 Q 15 10 30 14 T 60 5" fill="none" stroke="#10b981" strokeWidth="1.5" />
+              </svg>
+              <span className="text-[9px] font-bold text-green-400 flex items-center gap-0.5">
+                <TrendingUp size={8} /> 5%
+              </span>
+            </div>
+
+            {/* Weak Row */}
+            <div className="flex items-center justify-between gap-2.5">
+              <div className="flex items-center gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-orange-400" />
+                <div className="flex flex-col">
+                  <span className="text-[10px] font-bold text-slate-200">Weak</span>
+                  <span className="text-[9px] text-slate-500 mono leading-none mt-0.5">915k</span>
+                </div>
+              </div>
+              <svg className="w-16 h-5" viewBox="0 0 60 20">
+                <path d="M 0 8 Q 15 12 30 5 T 60 12" fill="none" stroke="#f97316" strokeWidth="1.5" />
+              </svg>
+              <span className="text-[9px] font-bold text-orange-400 flex items-center gap-0.5">
+                <TrendingUp size={8} /> 3%
+              </span>
+            </div>
+
+            {/* Vulnerable Row */}
+            <div className="flex items-center justify-between gap-2.5">
+              <div className="flex items-center gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-red-400" />
+                <div className="flex flex-col">
+                  <span className="text-[10px] font-bold text-slate-200">Vulnerable</span>
+                  <span className="text-[9px] text-slate-500 mono leading-none mt-0.5">765k</span>
+                </div>
+              </div>
+              <svg className="w-16 h-5" viewBox="0 0 60 20">
+                <path d="M 0 12 Q 15 8 30 15 T 60 10" fill="none" stroke="#ef4444" strokeWidth="1.5" />
+              </svg>
+              <span className="text-[9px] font-bold text-red-400 flex items-center gap-0.5">
+                <TrendingUp size={8} /> 2%
+              </span>
+            </div>
+          </div>
         </div>
+
+        {/* Panel 2: Quantum Readiness */}
+        <div className="glass rounded-2xl border border-slate-800/60 p-4 flex flex-col justify-between" style={{ minHeight: 200 }}>
+          <div className="flex items-center justify-between">
+            <span className="text-slate-400 text-xs font-bold uppercase tracking-wider">Quantum Readiness</span>
+            <button className="text-[9px] font-bold px-2 py-1 rounded-lg border border-slate-800 bg-slate-950/40 text-slate-400 hover:text-white transition-colors cursor-pointer">
+              Generate Report
+            </button>
+          </div>
+
+          <div className="space-y-2.5 mt-3">
+            <div className="flex items-center justify-between gap-2 p-2 rounded-xl border border-slate-850 bg-slate-950/20 hover:border-slate-800 transition-colors cursor-pointer group">
+              <div className="flex-1 min-w-0">
+                <div className="text-[10px] font-bold text-white truncate">51 of 81 NGFWs Not Ready</div>
+                <div className="text-[8px] text-slate-500 mt-0.5">20 Hardware | 31 Software</div>
+              </div>
+              <ChevronRight size={12} className="text-slate-600 group-hover:text-slate-400 transition-colors" />
+            </div>
+
+            <div className="flex items-center justify-between gap-2 p-2 rounded-xl border border-slate-850 bg-slate-950/20 hover:border-slate-850 transition-colors cursor-pointer group">
+              <div className="flex-1 min-w-0">
+                <div className="text-[10px] font-bold text-white truncate">2 of 32 Prisma Access Not Ready</div>
+                <div className="text-[8px] text-slate-500 mt-0.5">Upgrade to PA Version 6.x</div>
+              </div>
+              <ChevronRight size={12} className="text-slate-600 group-hover:text-slate-400 transition-colors" />
+            </div>
+
+            <div className="flex items-center justify-between gap-2 p-2 rounded-xl border border-slate-850 bg-slate-950/20 hover:border-slate-850 transition-colors cursor-pointer group">
+              <div className="flex-1 min-w-0">
+                <div className="text-[10px] font-bold text-white truncate">26k of 300k User Devices Not Ready</div>
+                <div className="text-[8px] text-slate-500 mt-0.5">Upgrade to Agent (6.x) | Browser (131)</div>
+              </div>
+              <ChevronRight size={12} className="text-slate-600 group-hover:text-slate-400 transition-colors" />
+            </div>
+          </div>
+        </div>
+
+        {/* Panel 3: Quantum Adoption Chart */}
+        <div className="glass rounded-2xl border border-slate-800/60 p-4 flex flex-col justify-between relative" style={{ minHeight: 200 }}>
+          <span className="text-cyan-400 hover:text-cyan-300 font-bold cursor-pointer text-[9px] absolute right-4 top-4 transition-colors">View All</span>
+          <div>
+            <div className="text-slate-400 text-xs font-bold uppercase tracking-wider">Quantum Adoption</div>
+            <div className="text-[10px] text-slate-500 mt-0.5">30 Days High: <span className="text-cyan-400 font-bold">1.5 M</span></div>
+          </div>
+
+          {/* Area Chart mapping adopt */}
+          <div className="h-24 w-full mt-2 relative">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={adoptionData} margin={{ top: 5, right: 5, left: -25, bottom: 0 }}>
+                <defs>
+                  <linearGradient id="adoptGlow" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#06b6d4" stopOpacity="0.2" />
+                    <stop offset="100%" stopColor="#06b6d4" stopOpacity="0.0" />
+                  </linearGradient>
+                </defs>
+                <Area type="monotone" dataKey="sessions" stroke="#06b6d4" strokeWidth={1.5} fill="url(#adoptGlow)" dot={false} />
+                <XAxis dataKey="name" hide />
+                <YAxis hide />
+                <Tooltip
+                  content={({ active, payload }) => {
+                    if (active && payload && payload.length) {
+                      return (
+                        <div className="tooltip">
+                          <p className="font-bold text-cyan-400 text-[10px]">1.5 M PQC Secure Sessions</p>
+                          <p className="text-[8px] text-slate-400 mt-0.5">March 1, 2026 at 6:20 PM</p>
+                        </div>
+                      );
+                    }
+                    return null;
+                  }}
+                />
+              </AreaChart>
+            </ResponsiveContainer>
+            
+            {/* Custom visual hover tooltip matching mockup */}
+            <div className="absolute right-6 top-1 border border-cyan-500/20 bg-slate-950/90 rounded-lg p-1.5 text-[8px] pointer-events-none shadow-lg">
+              <span className="font-bold text-cyan-400 block leading-none">1.5 M PQC Sessions</span>
+              <span className="text-[7px] text-slate-500 block mt-0.5">March 1, 2026 at 6:20 PM</span>
+            </div>
+            <div className="flex justify-between items-center text-[8px] text-slate-600 mt-1 px-1">
+              <span>0</span>
+              <span>30 Days</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Panel 4: Compliance Score */}
+        <div className="glass rounded-2xl border border-slate-800/60 p-4 flex flex-col justify-between" style={{ minHeight: 200 }}>
+          <div className="text-slate-400 text-xs font-bold uppercase tracking-wider">Compliance Score</div>
+
+          <div className="space-y-4 mt-3 flex-1 flex flex-col justify-center">
+            {/* FIPS */}
+            <div>
+              <div className="flex justify-between items-center text-[10px] mb-1">
+                <span className="font-bold text-white">FIPS</span>
+                <span className="font-black text-orange-400 mono">60%</span>
+              </div>
+              <div className="h-2 bg-slate-900 rounded-full relative overflow-visible">
+                <div className="h-full rounded-full bg-gradient-to-r from-orange-500 to-orange-400" style={{ width: '60%' }} />
+                {/* Industry Average Marker */}
+                <div className="absolute top-1/2 -translate-y-1/2 w-1.5 h-3 bg-cyan-400 rounded-sm" style={{ left: '78%' }} title="Industry Average: 78%" />
+                <span className="absolute top-3 text-[7px] text-slate-500" style={{ left: '78%', transform: 'translateX(-50%)' }}>Avg: 78%</span>
+              </div>
+            </div>
+
+            {/* NIST */}
+            <div className="mt-4">
+              <div className="flex justify-between items-center text-[10px] mb-1">
+                <span className="font-bold text-white">NIST</span>
+                <span className="font-black text-red-500 mono">30%</span>
+              </div>
+              <div className="h-2 bg-slate-900 rounded-full relative overflow-visible">
+                <div className="h-full rounded-full bg-gradient-to-r from-red-600 to-red-400" style={{ width: '30%' }} />
+                {/* Industry Average Marker */}
+                <div className="absolute top-1/2 -translate-y-1/2 w-1.5 h-3 bg-cyan-400 rounded-sm" style={{ left: '71%' }} title="Industry Average: 71%" />
+                <span className="absolute top-3 text-[7px] text-slate-500" style={{ left: '71%', transform: 'translateX(-50%)' }}>Avg: 71%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
       </div>
     </div>
   );
